@@ -55,6 +55,9 @@ An enterprise internal request and employee management REST API built with **Jav
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/requests` | `ADMIN`, `EMPLOYEE` | Submit a new service request |
-| `GET` | `/api/requests/my` | `ADMIN`, `EMPLOYEE` | View requests submitted by the logged-in user |
-| `GET` | `/api/requests/admin` | `ADMIN` | View all service requests |
+| `GET` | `/api/requests/my` | `ADMIN`, `EMPLOYEE` | View own requests (optional `?status=` & `?category=`) |
+| `GET` | `/api/requests/{id}` | `ADMIN`, owner `EMPLOYEE` | View a single service request by ID |
+| `DELETE` | `/api/requests/{id}` | `ADMIN`, owner `EMPLOYEE` | Cancel a `PENDING` service request |
+| `GET` | `/api/requests/admin` | `ADMIN` | View all requests (optional `?status=` & `?category=`) |
+| `GET` | `/api/requests/admin/stats` | `ADMIN` | View request counts grouped by status and category |
 | `PATCH` | `/api/requests/admin/{id}/status` | `ADMIN` | Update request status (`IN_PROGRESS`, `APPROVED`, `REJECTED`) and remarks |

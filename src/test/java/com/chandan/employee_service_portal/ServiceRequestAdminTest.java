@@ -149,4 +149,37 @@ class ServiceRequestAdminTest {
                                 """))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void adminCanViewRequestStats() throws Exception {
+        ServiceRequest r1 = new ServiceRequest("Laptop", "Broken", "IT", "emp1@company.com");
+        ServiceRequest r2 = new ServiceRequest("Leave", "Query", "HR", "emp2@company.com");
+        r2.setStatus("APPROVED");
+        ServiceRequest r3 = new ServiceRequest("VPN", "Access", "IT", "emp3@company.com");
+        r3.setStatus("REJECTED");
+
+        when(serviceRequestRepository.findAll()).thenReturn(List.of(r1, r2, r3));
+
+        String adminToken = jwtService.generateToken("admin@company.com", "ADMIN");
+
+        mockMvc.perform(get("/api/requests/admin/stats")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.byStatus.PENDING").value(1))
+                .andExpect(jsonPath("$.byStatus.IN_PROGRESS").value(0))
+                .andExpect(jsonPath("$.byStatus.APPROVED").value(1))
+                .andExpect(jsonPath("$.byStatus.REJECTED").value(1))
+                .andExpect(jsonPath("$.byCategory.IT").value(2))
+                .andExpect(jsonPath("$.byCategory.HR").value(1));
+    }
+
+    @Test
+    void employeeCannotViewRequestStats() throws Exception {
+        String employeeToken = jwtService.generateToken("emp1@company.com", "EMPLOYEE");
+
+        mockMvc.perform(get("/api/requests/admin/stats")
+                        .header("Authorization", "Bearer " + employeeToken))
+                .andExpect(status().isForbidden());
+    }
 }
