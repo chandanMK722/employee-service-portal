@@ -1,21 +1,46 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import ProtectedRoute from './components/ProtectedRoute'
+import EmployeeLayout from './layouts/EmployeeLayout'
+import AdminLayout from './layouts/AdminLayout'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import NotFoundPage from './pages/NotFoundPage'
+import EmployeeDashboardPage from './pages/employee/EmployeeDashboardPage'
+import MyRequestsPage from './pages/employee/MyRequestsPage'
+import CreateRequestPage from './pages/employee/CreateRequestPage'
+import RequestDetailsPage from './pages/employee/RequestDetailsPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminRequestsPage from './pages/admin/AdminRequestsPage'
+import AdminEmployeesPage from './pages/admin/AdminEmployeesPage'
 
 function App() {
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center">
-      <div className="bg-white p-10 rounded-xl shadow-lg text-center">
-        <h1 className="text-3xl font-bold text-blue-700">
-          Employee Service Portal
-        </h1>
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<LoginPage />} />
 
-        <p className="mt-3 text-gray-600">
-          Welcome to our enterprise request management system.
-        </p>
+      <Route element={<ProtectedRoute allowedRoles={['EMPLOYEE']} />}>
+        <Route path="/employee" element={<EmployeeLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<EmployeeDashboardPage />} />
+          <Route path="requests" element={<MyRequestsPage />} />
+          <Route path="requests/new" element={<CreateRequestPage />} />
+          <Route path="requests/:id" element={<RequestDetailsPage />} />
+        </Route>
+      </Route>
 
-        <p className="mt-6 text-sm text-gray-400">
-          React + Tailwind CSS
-        </p>
-      </div>
-    </div>
+      <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="requests" element={<AdminRequestsPage />} />
+          <Route path="employees" element={<AdminEmployeesPage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
 
